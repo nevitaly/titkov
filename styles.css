@@ -1570,3 +1570,17 @@ section[id], #contact-form { scroll-margin-top: 85px; }
   .education-documents .cert-card { width: 100%; height: clamp(95px, 8.5vw, 128px); }
   .education-documents .certs-nav { display: none; }
 }
+
+/* Compact qualification section: native disclosure, keyboard accessible. */
+.education-overview p { font-size: 15px; color: var(--ink-mid); line-height: 1.65; max-width: 440px; }
+.education-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; cursor: pointer; list-style: none; padding: 21px 56px; color: var(--ink); font-size: 15px; font-weight: 600; }
+.education-disclosure > summary::-webkit-details-marker { display: none; }
+.education-disclosure > summary:hover { background: var(--bg); }
+.education-disclosure > summary:focus-visible { outline: 2px solid var(--terra); outline-offset: -3px; }
+.education-disclosure-icon { position: relative; flex: 0 0 28px; height: 28px; border: 1px solid var(--sand-dark); color: var(--terra); }
+.education-disclosure-icon::before, .education-disclosure-icon::after { content: ''; position: absolute; width: 12px; height: 1px; background: currentColor; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.education-disclosure-icon::after { transform: translate(-50%, -50%) rotate(90deg); }
+.education-disclosure[open] > summary { border-bottom: 1px solid var(--sand-dark); }
+.education-disclosure[open] .education-disclosure-icon::after { display: none; }
+.education-more h3 { font-family: 'Unbounded', sans-serif; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--ink); margin-bottom: 8px; }
+@media (max-width: 768px) { .education-disclosure > summary { padding: 18px 24px; } }

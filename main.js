@@ -146,6 +146,8 @@ const certImages = [
   'img/sert/sert5.jpg',
   'img/sert/sert6.jpg',
   'img/sert/sert7.jpg',
+  'img/sert/sert8.webp',
+  'img/sert/sert9.webp',
 ];
 let currentCert = 0;
 
