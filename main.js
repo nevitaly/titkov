@@ -18,11 +18,14 @@ if (window.matchMedia('(pointer: fine)').matches) {
 }
 
 /* ─── SCROLL REVEAL ─── */
-const revealObs = new IntersectionObserver(
-  (entries) => entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('visible'); }),
-  { threshold: 0.12 },
-);
-document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const revealObs = new IntersectionObserver(
+    (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); } }),
+    { threshold: 0.08 },
+  );
+  document.documentElement.classList.add('has-reveal');
+  document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
+}
 
 /* ─── NAV SHRINK ON SCROLL ─── */
 const nav = document.getElementById('nav');
@@ -242,7 +245,7 @@ document.querySelectorAll('.form-input, .form-textarea, .form-select').forEach((
 /* ─── PHONE INPUT MASK ─── */
 document.addEventListener('DOMContentLoaded', () => {
   const phoneInput = document.getElementById('f-contact');
-  if (phoneInput) {
+  if (phoneInput && typeof IMask === 'function') {
     IMask(phoneInput, {
       mask: '+{7} (000) 000-00-00',
     });

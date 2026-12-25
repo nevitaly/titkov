@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://titkov-psy.ru/sitemap.xml
