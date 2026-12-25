@@ -1583,3 +1583,7 @@ section[id], #contact-form { scroll-margin-top: 85px; }
 .education-disclosure[open] .education-disclosure-icon::after { display: none; }
 .education-more h3 { font-family: 'Unbounded', sans-serif; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--ink); margin-bottom: 8px; }
 @media (max-width: 768px) { .education-disclosure > summary { padding: 18px 24px; } }
+
+/* Google reCAPTCHA stays inside the form; no additional layout until used. */
+.captcha-widget:empty { display: none; }
+.captcha-widget:not(:empty) { margin: 0 0 16px; max-width: 100%; }

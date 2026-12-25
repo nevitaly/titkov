@@ -107,7 +107,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./styles.css?v=20261225-consultations">
+  <link rel="stylesheet" href="./styles.css?v=20261226-captcha">
   <script src="https://unpkg.com/imask"></script>
 </head>
 
@@ -533,11 +533,11 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label" for="f-name">Имя</label>
-          <input class="form-input ym-disable-keys" id="f-name" name="name" type="text" placeholder="Ваше имя" autocomplete="name" required>
+          <input class="form-input ym-disable-keys" id="f-name" name="name" type="text" maxlength="100" placeholder="Ваше имя" autocomplete="name" required>
         </div>
         <div class="form-group">
           <label class="form-label" for="f-contact">Телефон</label>
-          <input class="form-input ym-disable-keys" id="f-contact" name="phone" type="tel" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required>
+          <input class="form-input ym-disable-keys" id="f-contact" name="phone" type="tel" maxlength="100" placeholder="+7 (___) ___-__-__" autocomplete="tel" inputmode="tel" required>
         </div>
       </div>
       <div class="form-group">
@@ -551,7 +551,7 @@
       </div>
       <div class="form-group">
         <label class="form-label" for="f-message">С чем хотите разобраться?</label>
-        <textarea class="form-textarea ym-disable-keys" id="f-message" name="message" placeholder="Необязательно. Можно без личных подробностей." autocomplete="off"></textarea>
+        <textarea class="form-textarea ym-disable-keys" id="f-message" name="message" maxlength="2000" placeholder="Необязательно. Можно без личных подробностей." autocomplete="off"></textarea>
       </div>
       <div class="form-group" style="margin-bottom:24px;">
         <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
@@ -561,6 +561,7 @@
           </span>
         </label>
       </div>
+      <div id="captcha-widget" class="captcha-widget" aria-label="Защита формы от спама"></div>
       <button class="form-submit" id="submitBtn" onclick="submitForm(this)">Отправить заявку →</button>
       <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
       <p class="form-note" style="margin-top:16px;">
@@ -590,7 +591,7 @@
     </div>
   </footer>
 
-  <script src="./main.js?v=20261225-gallery" defer></script>
+  <script src="./main.js?v=20261226-captcha" defer></script>
 
 </body>
 </html>

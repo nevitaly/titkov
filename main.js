@@ -44,6 +44,79 @@ function updateCtaHref() {
 updateCtaHref();
 window.addEventListener('resize', updateCtaHref);
 
+/* ─── ANTI-SPAM CHECK ─── */
+const CAPTCHA_SITE_KEY = '6Ld7B1EuAAAAAJkhX27WU08VxJbtRVSOjbIdsLqS';
+let captchaLoad = null;
+let captchaWidgetId = null;
+let captchaPending = null;
+
+function loadCaptcha() {
+  if (window.grecaptcha && typeof window.grecaptcha.render === 'function') return Promise.resolve();
+  if (captchaLoad) return captchaLoad;
+  captchaLoad = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const onload = 'titkovCaptchaReady';
+    let timer;
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[onload];
+    }
+    function fail() {
+      cleanup();
+      script.remove();
+      reject(new Error('CAPTCHA_UNAVAILABLE'));
+    }
+    window[onload] = () => { cleanup(); resolve(); };
+    script.src = 'https://www.google.com/recaptcha/api.js?onload=' + onload + '&render=explicit&hl=ru';
+    script.async = true;
+    script.defer = true;
+    script.onerror = fail;
+    timer = setTimeout(fail, 15000);
+    document.head.appendChild(script);
+  }).catch((err) => { captchaLoad = null; throw err; });
+  return captchaLoad;
+}
+
+function finishCaptcha(token, error) {
+  if (!captchaPending) return;
+  const pending = captchaPending;
+  captchaPending = null;
+  clearTimeout(pending.timer);
+  if (typeof token === 'string' && token) pending.resolve(token);
+  else pending.reject(new Error(error || 'CAPTCHA_FAILED'));
+}
+
+async function requestCaptchaToken() {
+  await loadCaptcha();
+  const api = window.grecaptcha;
+  if (captchaWidgetId === null) {
+    captchaWidgetId = api.render('captcha-widget', {
+      sitekey: CAPTCHA_SITE_KEY,
+      size: 'invisible',
+      badge: 'inline',
+      callback: (token) => finishCaptcha(token),
+      'expired-callback': () => finishCaptcha(null, 'CAPTCHA_EXPIRED'),
+      'error-callback': () => finishCaptcha(null, 'CAPTCHA_UNAVAILABLE')
+    });
+  }
+  api.reset(captchaWidgetId);
+  return new Promise((resolve, reject) => {
+    captchaPending = {
+      resolve,
+      reject,
+      timer: setTimeout(() => finishCaptcha(null, 'CAPTCHA_EXPIRED'), 120000)
+    };
+    try { api.execute(captchaWidgetId); }
+    catch (err) { finishCaptcha(null, 'CAPTCHA_UNAVAILABLE'); }
+  });
+}
+
+function resetCaptcha() {
+  if (captchaWidgetId !== null && window.grecaptcha) {
+    try { window.grecaptcha.reset(captchaWidgetId); } catch (_) {}
+  }
+}
+
 /* ─── FORM SUBMIT ─── */
 async function submitForm(btn) {
   const hp = document.getElementById('hp-website');
@@ -76,16 +149,23 @@ async function submitForm(btn) {
              + `🕐 ${now} (МСК)`;
 
   btn.disabled    = true;
-  btn.textContent = 'Отправляю...';
+  btn.textContent = 'Проверяем...';
+  const feedback = document.getElementById('formFeedback');
+  feedback.textContent = '';
+  feedback.className = 'form-feedback';
 
   const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw3nXa0b3HXUCfd1y4Kl5rk5YMlchwiBAuQkXySsHn-3V9LUkEKOVmTvzAgRc5V4Ty9/exec';
 
   try {
+    const captchaToken = await requestCaptchaToken();
+    btn.textContent = 'Отправляю...';
     const res  = await fetch(GOOGLE_SCRIPT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify({
         text: text,
+        name, contact, format, message, consent,
+        captchaToken,
         key: 'titkov_site_nevitaly',
       }),
     });
@@ -109,7 +189,13 @@ async function submitForm(btn) {
     console.error(err);
     btn.disabled    = false;
     btn.textContent = 'Отправить заявку →';
-    showFeedback('err', 'Ошибка отправки. Напишите напрямую в Telegram или WhatsApp.');
+    if (/^CAPTCHA_/.test(err.message)) {
+      showFeedback('err', 'Не удалось пройти проверку от спама. Попробуйте еще раз или напишите напрямую в Telegram или WhatsApp.');
+    } else {
+      showFeedback('err', 'Ошибка отправки. Напишите напрямую в Telegram или WhatsApp.');
+    }
+  } finally {
+    resetCaptcha();
   }
 }
 
