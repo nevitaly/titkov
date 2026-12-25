@@ -175,15 +175,18 @@ function prevCert() {
 
 function scrollCerts(dir) {
   const scroll = document.querySelector('.certs-scroll');
-  if (!scroll) return;
-  const cardW      = 140 + 16;
-  const visible    = Math.floor(scroll.clientWidth / cardW) || 1;
-  const step       = visible * cardW;
-  const maxScroll  = scroll.scrollWidth - scroll.clientWidth;
-  let next = scroll.scrollLeft + dir * step;
-  if (next > maxScroll) next = 0;
-  if (next < 0) next = maxScroll;
-  scroll.scrollTo({ left: next, behavior: 'smooth' });
+  const card = scroll?.querySelector('.cert-card');
+  if (!scroll || !card) return;
+  const gap = parseFloat(getComputedStyle(scroll).columnGap) || 0;
+  const cardW = card.getBoundingClientRect().width + gap;
+  const visible = Math.max(1, Math.floor(scroll.clientWidth / cardW));
+  const step = visible * cardW;
+  const maxScroll = Math.max(0, scroll.scrollWidth - scroll.clientWidth);
+  const position = scroll.scrollLeft;
+  const next = dir > 0
+    ? (position >= maxScroll - 2 ? 0 : Math.min(maxScroll, position + step))
+    : (position <= 2 ? maxScroll : Math.max(0, position - step));
+  scroll.scrollTo({ left: next, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }
 
 /* ─── OFFICE GALLERY ─── */
