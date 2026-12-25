@@ -45,7 +45,7 @@ window.addEventListener('resize', updateCtaHref);
 async function submitForm(btn) {
   const hp = document.getElementById('hp-website');
   if (hp && hp.value.trim() !== '') {
-    showFeedback('ok', '✓ Заявка отправлена! Свяжусь с вами в течение 24 часов.');
+    showFeedback('ok', 'Заявка отправлена! Свяжусь с вами в течение 24 часов.');
     return;
   }
 
@@ -56,11 +56,11 @@ async function submitForm(btn) {
   const consent = document.getElementById('f-consent').checked;
 
   if (!name || !contact) {
-    showFeedback('err', '⚠ Пожалуйста, укажите имя и способ связи.');
+    showFeedback('err', 'Пожалуйста, укажите имя и способ связи.');
     return;
   }
   if (!consent) {
-    showFeedback('err', '⚠ Необходимо согласие на обработку персональных данных.');
+    showFeedback('err', 'Необходимо согласие на обработку персональных данных.');
     return;
   }
 
@@ -94,7 +94,7 @@ async function submitForm(btn) {
       }
 
       btn.textContent = '✓ Отправлено';
-      showFeedback('ok', '✓ Заявка отправлена! Свяжусь с вами в течение 24 часов.');
+      showFeedback('ok', 'Заявка отправлена! Свяжусь с вами в течение 24 часов.');
       ['f-name', 'f-contact', 'f-format', 'f-message'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -106,7 +106,7 @@ async function submitForm(btn) {
     console.error(err);
     btn.disabled    = false;
     btn.textContent = 'Отправить заявку →';
-    showFeedback('err', '⚠ Ошибка отправки. Напишите напрямую в Telegram или WhatsApp.');
+    showFeedback('err', 'Ошибка отправки. Напишите напрямую в Telegram или WhatsApp.');
   }
 }
 
